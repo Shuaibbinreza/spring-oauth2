@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Home</title>
+    <style>
+        body { font-family: Arial; background: #f7f9fc; text-align: center; padding: 50px; }
+        .profile { background: white; padding: 20px; border-radius: 10px; display: inline-block; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+        img { border-radius: 50%; width: 100px; height: 100px; }
+        .logout-btn { background: #e74c3c; color: white; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; margin-top: 15px; }
+        .logout-btn:hover { background: #c0392b; }
+    </style>
+</head>
+<body>
+
+<div class="profile">
+    <img th:if="${picture}" th:src="${picture}" alt="Profile Picture"/>
+    <h2 th:text="${name}">User Name</h2>
+    <p th:if="${email}" th:text="${email}"></p>
+
+    <form th:action="@{/logout}" method="post">
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+        <button type="submit" class="logout-btn">Logout</button>
+    </form>
+</div>
+
+</body>
+</html>
