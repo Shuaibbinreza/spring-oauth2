@@ -1,7 +1,6 @@
 package com.exp.oauth2.service;
 
 import com.exp.oauth2.entity.User;
-import com.exp.oauth2.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.oauth2.client.userinfo.DefaultOAuth2UserService;
 import org.springframework.security.oauth2.client.userinfo.OAuth2UserRequest;
@@ -17,7 +16,7 @@ import java.util.Map;
 @RequiredArgsConstructor
 public class CustomOAuth2UserService implements OAuth2UserService<OAuth2UserRequest, OAuth2User> {
 
-    private final UserRepository userRepository;
+    private final UserService userService;
 
     @Override
     public OAuth2User loadUser(OAuth2UserRequest userRequest) throws OAuth2AuthenticationException {
@@ -39,13 +38,13 @@ public class CustomOAuth2UserService implements OAuth2UserService<OAuth2UserRequ
         String picture = (String) attributes.get("picture");
 
         // 💾 Save or update user in H2
-        User user = userRepository.findByEmail(email).orElseGet(User::new);
+        User user = userService.findByEmail(email).orElseGet(User::new);
         user.setName(name);
         user.setEmail(email);
         user.setPicture(picture);
         user.setProvider(registrationId);
         user.setProviderId((String) attributes.get("sub"));
-        userRepository.save(user);
+        userService.saveUser(user);
 
         return new DefaultOAuth2User(
                 oAuth2User.getAuthorities(),
