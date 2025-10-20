@@ -8,6 +8,8 @@ import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -61,5 +63,38 @@ public class RootController {
     @GetMapping("/login")
     public String login() {
         return "login";
+    }
+
+    @GetMapping("/signup")
+    public String signup() {
+        return "signup";
+    }
+
+    @PostMapping("/signup")
+    public String registerUser(@RequestParam String name,
+                              @RequestParam String email,
+                              @RequestParam String password,
+                              @RequestParam String confirmPassword,
+                              Model model) {
+        // Validate passwords match
+        if (!password.equals(confirmPassword)) {
+            model.addAttribute("error", "Passwords do not match");
+            return "signup";
+        }
+
+        // Validate password length
+        if (password.length() < 6) {
+            model.addAttribute("error", "Password must be at least 6 characters long");
+            return "signup";
+        }
+
+        try {
+            userService.registerUser(name, email, password);
+            model.addAttribute("success", "Registration successful! Please login with your credentials.");
+            return "login";
+        } catch (RuntimeException e) {
+            model.addAttribute("error", e.getMessage());
+            return "signup";
+        }
     }
 }
